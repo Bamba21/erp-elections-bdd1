@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block contenu %}
+<p><a href="{{ url_for('election_detail', id_election=t.id_election) }}">&larr; {{ t.election }}</a></p>
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div><h2 class="mb-1">Tour {{ t.num_tour }}</h2>
+  <p class="small-muted mb-0">{{ t.date_debut|dt }} &rarr; {{ t.date_fin|dt }}</p></div>
+  <span class="badge text-bg-{{ t.statut|badge }} fs-6">{{ t.statut }}</span>
+</div>
+
+<div class="card"><div class="card-header">Statut du tour</div><div class="card-body">
+  <div class="d-flex gap-2 flex-wrap">
+  {% if t.statut == 'PLANIFIE' %}
+    <form method="post" action="{{ url_for('tour_statut', id_tour=t.id_tour) }}"><input type="hidden" name="statut" value="OUVERT">
+      <button class="btn btn-primary">Ouvrir le scrutin pour ce tour</button></form>
+  {% elif t.statut == 'OUVERT' %}
+    <form method="post" action="{{ url_for('tour_statut', id_tour=t.id_tour) }}"><input type="hidden" name="statut" value="CLOS">
+      <button class="btn btn-warning">Cloturer le tour</button></form>
+  {% elif t.statut == 'CLOS' %}
+    <form method="post" action="{{ url_for('tour_depouiller', id_tour=t.id_tour) }}">
+      <button class="btn btn-success">Depouiller (calculer les resultats)</button></form>
+  {% endif %}
+  </div>
+  <p class="small-muted mt-2 mb-0">Participation : {{ participation.votants }} / {{ participation.inscrits }} inscrits
+    {% if participation.inscrits %}({{ (100*participation.votants/participation.inscrits)|round(1) }}%){% endif %}</p>
+</div></div>
+
+{% if t.statut == 'OUVERT' %}
+<div class="card"><div class="card-header">Enregistrer un vote</div><div class="card-body">
+  <form method="post" action="{{ url_for('tour_voter', id_tour=t.id_tour) }}" class="row g-2">
+    <div class="col-md-3"><select name="id_poste" class="form-select form-select-sm" required><option value="">Poste...</option>
+      {% for p in postes_ouverts %}<option value="{{ p.id_poste }}">{{ p.libelle }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><select name="id_inscription" class="form-select form-select-sm" required><option value="">Electeur...</option>
+      {% for el in electeurs %}<option value="{{ el.id_inscription }}">{{ el.nom }} {{ el.prenom }} ({{ el.numero_electeur }})</option>{% endfor %}</select></div>
+    <div class="col-md-3"><select name="id_candidature" class="form-select form-select-sm"><option value="">Vote blanc/nul</option>
+      {% for c in candidatures_validees %}<option value="{{ c.id_candidature }}" data-poste="{{ c.id_poste }}">{{ c.nom }} {{ c.prenom }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><select name="type_bulletin" class="form-select form-select-sm" required>
+      <option value="VALIDE">Valide (candidat choisi)</option><option value="BLANC">Blanc</option><option value="NUL">Nul</option></select></div>
+    <div class="col-md-1 d-grid"><button class="btn btn-sm btn-dark">Voter</button></div>
+    <div class="col-md-3"><select name="canal" class="form-select form-select-sm">
+      <option value="PRESENTIEL">Presentiel</option><option value="EN_LIGNE">En ligne</option></select></div>
+    <div class="col-md-4"><select name="id_bureau" class="form-select form-select-sm"><option value="">Bureau de vote (optionnel)</option>
+      {% for b in bureaux %}<option value="{{ b.id_bureau }}">{{ b.centre }} — Bureau {{ b.numero }}</option>{% endfor %}</select></div>
+  </form>
+  <p class="small-muted mt-2 mb-0">Pour un bulletin blanc ou nul, ne pas choisir de candidat. Le candidat choisi doit correspondre au poste selectionne.</p>
+</div></div>
+{% endif %}
+
+{% if resultats %}
+<div class="card"><div class="card-header">Resultats</div><div class="card-body">
+  <table class="table table-sm mb-0"><thead><tr><th>Poste</th><th>Candidat</th><th class="text-end">Voix</th><th class="text-end">%</th><th class="text-end">Rang</th><th>Elu</th></tr></thead>
+  {% for r in resultats %}<tr class="{{ 'table-success' if r.est_elu else '' }}"><td>{{ r.poste }}</td><td>{{ r.nom }} {{ r.prenom }}</td>
+    <td class="text-end">{{ r.nb_voix }}</td><td class="text-end">{{ r.pourcentage }}%</td><td class="text-end">{{ r.rang }}</td>
+    <td>{% if r.est_elu %}✅{% endif %}{% if r.egalite %} <span class="badge text-bg-warning">ex aequo</span>{% endif %}</td></tr>
+  {% endfor %}</table></div></div>
+{% endif %}
+
+{% if t.statut in ['VALIDE', 'NON_VALIDE'] %}
+<div class="card"><div class="card-header">Proces-verbal</div><div class="card-body">
+  {% if not pv %}
+  <form method="post" action="{{ url_for('tour_generer_pv', id_tour=t.id_tour) }}">
+    <button class="btn btn-dark">Generer le PV</button></form>
+  {% else %}
+  <pre class="small-muted" style="white-space:pre-wrap">{{ pv.contenu }}</pre>
+  <p class="small-muted">Statut : <span class="badge text-bg-{{ pv.statut|badge }}">{{ pv.statut }}</span>
+    &middot; Empreinte SHA-256 : <code>{{ pv.empreinte[:16] }}…</code></p>
+  {% if pv.statut == 'BROUILLON' %}
+  <form method="post" action="{{ url_for('pv_signer', id_pv=pv.id_pv) }}" class="row g-2 mb-2">
+    <input type="hidden" name="id_tour" value="{{ t.id_tour }}">
+    <div class="col-6"><select name="id_personne" class="form-select form-select-sm" required><option value="">Membre de la commission...</option>
+      {% for c in commission %}<option value="{{ c.id_personne }}">{{ c.nom }} {{ c.prenom }}</option>{% endfor %}</select></div>
+    <div class="col-3 d-grid"><button class="btn btn-sm btn-dark">Signer</button></div>
+  </form>
+  <ul class="list-group list-group-flush mb-2">
+    {% for s in signatures %}<li class="list-group-item">{{ s.nom }} {{ s.prenom }} — {{ s.date_signature|dt }}</li>{% endfor %}
+  </ul>
+  <form method="post" action="{{ url_for('pv_statut', id_pv=pv.id_pv) }}"><input type="hidden" name="id_tour" value="{{ t.id_tour }}">
+    <input type="hidden" name="statut" value="SIGNE"><button class="btn btn-success btn-sm">Passer le PV a SIGNE</button></form>
+  {% endif %}
+  {% endif %}
+</div></div>
+{% endif %}
+{% endblock %}

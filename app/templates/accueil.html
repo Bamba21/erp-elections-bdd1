@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h2 class="mb-4">Tableau de bord</h2>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card text-bg-dark"><div class="card-body">
+    <div class="small">Organisations</div><div class="fs-4 fw-bold">{{ orgs }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card text-bg-primary"><div class="card-body">
+    <div class="small">Personnes</div><div class="fs-4 fw-bold">{{ pers }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card text-bg-success"><div class="card-body">
+    <div class="small">Elections</div><div class="fs-4 fw-bold">{{ elections|length }}</div></div></div></div>
+</div>
+<div class="card"><div class="card-header">Elections</div>
+<div class="table-responsive"><table class="table table-striped mb-0">
+  <thead><tr><th>Titre</th><th>Organisation</th><th>Statut</th><th class="text-end">Tours</th><th></th></tr></thead>
+  {% for e in elections %}<tr><td>{{ e.titre }}</td><td>{{ e.org }}</td>
+    <td><span class="badge text-bg-{{ e.statut|badge }}">{{ e.statut }}</span></td>
+    <td class="text-end">{{ e.nb_tours }}</td>
+    <td><a class="btn btn-sm btn-outline-dark" href="{{ url_for('election_detail', id_election=e.id_election) }}">Ouvrir</a></td></tr>
+  {% else %}<tr><td colspan="5" class="text-muted">Aucune election. <a href="{{ url_for('elections') }}">En creer une</a>.</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

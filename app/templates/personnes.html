@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h2 class="mb-3">Personnes</h2>
+<div class="card"><div class="card-body">
+  <form method="post" class="row g-2">
+    <div class="col-md-2"><input name="matricule" class="form-control" placeholder="Matricule" required maxlength="30"></div>
+    <div class="col-md-2"><input name="nom" class="form-control" placeholder="Nom" required maxlength="100"></div>
+    <div class="col-md-2"><input name="prenom" class="form-control" placeholder="Prenom" required maxlength="100"></div>
+    <div class="col-md-1"><select name="sexe" class="form-select"><option value="">Sexe</option><option value="M">M</option><option value="F">F</option></select></div>
+    <div class="col-md-2"><input name="date_naissance" type="date" class="form-control" placeholder="Naissance"></div>
+    <div class="col-md-2"><input name="email" type="email" class="form-control" placeholder="Email"></div>
+    <div class="col-md-1 d-grid"><button class="btn btn-dark">+</button></div>
+  </form></div></div>
+
+<div class="table-responsive"><table class="table table-striped bg-white">
+  <thead><tr><th>Matricule</th><th>Nom</th><th>Prenom</th><th>Naissance</th><th>Colleges actuels</th><th></th></tr></thead>
+  {% for p in rows %}<tr><td>{{ p.matricule }}</td><td>{{ p.nom }}</td><td>{{ p.prenom }}</td>
+    <td>{{ p.date_naissance|d }}</td><td>{{ p.colleges or '-' }}</td>
+    <td><button class="btn btn-sm btn-outline-dark" data-bs-toggle="collapse" data-bs-target="#att{{ p.id_personne }}">Rattacher</button></td></tr>
+  <tr class="collapse" id="att{{ p.id_personne }}"><td colspan="6">
+    <form method="post" action="{{ url_for('personne_appartenir', id_personne=p.id_personne) }}" class="row g-2 py-2">
+      <div class="col-md-4"><select name="id_college" class="form-select form-select-sm" required>
+        <option value="">College...</option>
+        {% for c in colleges %}<option value="{{ c.id_college }}">{{ c.libelle }} ({{ c.org }})</option>{% endfor %}</select></div>
+      <div class="col-md-3"><input name="date_debut" type="date" class="form-control form-control-sm" value="{{ today }}" required></div>
+      <div class="col-md-3"><input name="date_fin" type="date" class="form-control form-control-sm" placeholder="Date fin (optionnel)"></div>
+      <div class="col-md-2 d-grid"><button class="btn btn-sm btn-dark">Enregistrer</button></div>
+    </form></td></tr>
+  {% else %}<tr><td colspan="6" class="text-muted">Aucune personne.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

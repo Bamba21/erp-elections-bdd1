@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block contenu %}
+<p><a href="{{ url_for('elections') }}">&larr; Elections</a></p>
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h2 class="mb-1">{{ e.titre }}</h2>
+    <p class="small-muted mb-0">{{ e.org }} &middot; {{ e.type_scrutin }} &middot; quorum {{ e.quorum }}%</p>
+  </div>
+  <span class="badge text-bg-{{ e.statut|badge }} fs-6">{{ e.statut }}</span>
+</div>
+
+<div class="card"><div class="card-header">Statut de l'election</div><div class="card-body">
+  {% if transitions %}
+  <form method="post" action="{{ url_for('election_statut', id_election=e.id_election) }}" class="row g-2">
+    <div class="col-md-4"><select name="statut" class="form-select" required>
+      {% for s in transitions %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><button class="btn btn-dark">Changer</button></div>
+  </form>
+  {% else %}<p class="text-muted mb-0">Aucune transition possible depuis ce statut.</p>{% endif %}
+  {% if e.statut == 'SCRUTIN_CLOS' %}
+  <form method="post" action="{{ url_for('election_proclamer', id_election=e.id_election) }}" class="mt-2">
+    <button class="btn btn-success">Proclamer les resultats (apres depouillement + PV signes + recours traites)</button>
+  </form>
+  {% endif %}
+</div></div>
+
+<div class="row">
+  <div class="col-md-6">
+    <div class="card"><div class="card-header">Postes ouverts (RG13)</div><div class="card-body">
+      <form method="post" action="{{ url_for('election_ouvrir_poste', id_election=e.id_election) }}" class="row g-2 mb-2">
+        <div class="col-7"><select name="id_poste" class="form-select form-select-sm" required><option value="">Poste...</option>
+          {% for p in postes_org %}<option value="{{ p.id_poste }}">{{ p.libelle }}</option>{% endfor %}</select></div>
+        <div class="col-3"><input name="nb_sieges" type="number" min="1" value="1" class="form-control form-control-sm" placeholder="Sieges"></div>
+        <div class="col-2 d-grid"><button class="btn btn-sm btn-dark">+</button></div>
+      </form>
+      <ul class="list-group list-group-flush">
+        {% for o in ouvrir %}<li class="list-group-item">{{ o.libelle }} — {{ o.nb_sieges }} siege(s)</li>
+        {% else %}<li class="list-group-item text-muted">Aucun poste ouvert.</li>{% endfor %}
+      </ul></div></div>
+  </div>
+  <div class="col-md-6">
+    <div class="card"><div class="card-header">Colleges concernes</div><div class="card-body">
+      <form method="post" action="{{ url_for('election_concerner', id_election=e.id_election) }}" class="row g-2 mb-2">
+        <div class="col-9"><select name="id_college" class="form-select form-select-sm" required><option value="">College...</option>
+          {% for c in colleges_org %}<option value="{{ c.id_college }}">{{ c.libelle }}</option>{% endfor %}</select></div>
+        <div class="col-3 d-grid"><button class="btn btn-sm btn-dark">+</button></div>
+      </form>
+      <ul class="list-group list-group-flush">
+        {% for c in concerner %}<li class="list-group-item">{{ c.libelle }}</li>
+        {% else %}<li class="list-group-item text-muted">Aucun college concerne.</li>{% endfor %}
+      </ul></div></div>
+  </div>
+</div>
+
+<div class="card"><div class="card-header">Parametres (RG4) — ex : age_minimal, cumul_autorise, delai_recours_jours, signatures_requises, nb_qualifies_tour_suivant</div>
+<div class="card-body">
+  <form method="post" action="{{ url_for('election_parametre', id_election=e.id_election) }}" class="row g-2 mb-2">
+    <div class="col-3"><input name="cle" class="form-control form-control-sm" placeholder="Cle" required></div>
+    <div class="col-3"><input name="valeur" class="form-control form-control-sm" placeholder="Valeur" required></div>
+    <div class="col-4"><input name="description" class="form-control form-control-sm" placeholder="Description"></div>
+    <div class="col-2 d-grid"><button class="btn btn-sm btn-dark">Enregistrer</button></div>
+  </form>
+  <table class="table table-sm mb-0"><thead><tr><th>Cle</th><th>Valeur</th><th>Description</th></tr></thead>
+  {% for p in parametres %}<tr><td>{{ p.cle }}</td><td>{{ p.valeur }}</td><td class="small-muted">{{ p.description or '' }}</td></tr>
+  {% else %}<tr><td colspan="3" class="text-muted">Aucun parametre (valeurs par defaut appliquees).</td></tr>{% endfor %}
+  </table></div></div>
+
+<div class="card"><div class="card-header">Commission electorale (RG24, RG30)</div><div class="card-body">
+  <form method="post" action="{{ url_for('election_commission', id_election=e.id_election) }}" class="row g-2 mb-2">
+    <div class="col-6"><select name="id_personne" class="form-select form-select-sm" required><option value="">Personne...</option>
+      {% for p in personnes_org %}<option value="{{ p.id_personne }}">{{ p.nom }} {{ p.prenom }}</option>{% endfor %}</select></div>
+    <div class="col-4"><select name="role_commission" class="form-select form-select-sm" required>
+      <option value="PRESIDENT">President</option><option value="ASSESSEUR">Assesseur</option>
+      <option value="SCRUTATEUR">Scrutateur</option><option value="SECRETAIRE">Secretaire</option></select></div>
+    <div class="col-2 d-grid"><button class="btn btn-sm btn-dark">+</button></div>
+  </form>
+  <ul class="list-group list-group-flush">
+    {% for c in commission %}<li class="list-group-item">{{ c.nom }} {{ c.prenom }} — {{ c.role_commission }}</li>
+    {% else %}<li class="list-group-item text-muted">Aucun membre.</li>{% endfor %}
+  </ul></div></div>
+
+<div class="card"><div class="card-header">Candidatures (RG10 a RG14)</div><div class="card-body">
+  <form method="post" action="{{ url_for('candidature_ajouter', id_election=e.id_election) }}" class="row g-2 mb-2">
+    <div class="col-3"><select name="id_poste" class="form-select form-select-sm" required><option value="">Poste...</option>
+      {% for p in postes_org %}<option value="{{ p.id_poste }}">{{ p.libelle }}</option>{% endfor %}</select></div>
+    <div class="col-3"><select name="id_personne" class="form-select form-select-sm" required><option value="">Candidat...</option>
+      {% for p in personnes_org %}<option value="{{ p.id_personne }}">{{ p.nom }} {{ p.prenom }}</option>{% endfor %}</select></div>
+    <div class="col-3"><input name="slogan" class="form-control form-control-sm" placeholder="Slogan"></div>
+    <div class="col-2"><input name="programme" class="form-control form-control-sm" placeholder="Programme"></div>
+    <div class="col-1 d-grid"><button class="btn btn-sm btn-dark">+</button></div>
+  </form>
+  <table class="table table-sm mb-0"><thead><tr><th>Poste</th><th>Candidat</th><th>Statut</th><th class="text-end">Actions</th></tr></thead>
+  {% for c in candidatures %}<tr><td>{{ c.poste }}</td><td>{{ c.nom }} {{ c.prenom }}</td>
+    <td><span class="badge text-bg-{{ c.statut|badge }}">{{ c.statut }}</span>{% if c.motif_rejet %}<div class="small-muted">{{ c.motif_rejet }}</div>{% endif %}</td>
+    <td class="text-end">
+      {% if c.statut == 'DEPOSEE' %}
+      <form method="post" action="{{ url_for('candidature_statut', id_candidature=c.id_candidature) }}" class="d-inline">
+        <input type="hidden" name="id_election" value="{{ e.id_election }}"><input type="hidden" name="statut" value="VALIDEE">
+        <button class="btn btn-sm btn-outline-success">Valider</button></form>
+      <form method="post" action="{{ url_for('candidature_statut', id_candidature=c.id_candidature) }}" class="d-inline">
+        <input type="hidden" name="id_election" value="{{ e.id_election }}"><input type="hidden" name="statut" value="REJETEE">
+        <input type="hidden" name="motif_rejet" value="Rejetee par la commission">
+        <button class="btn btn-sm btn-outline-danger">Rejeter</button></form>
+      {% elif c.statut == 'VALIDEE' %}
+      <form method="post" action="{{ url_for('candidature_statut', id_candidature=c.id_candidature) }}" class="d-inline">
+        <input type="hidden" name="id_election" value="{{ e.id_election }}"><input type="hidden" name="statut" value="RETIREE">
+        <button class="btn btn-sm btn-outline-secondary">Retirer</button></form>
+      {% endif %}
+    </td></tr>
+  {% else %}<tr><td colspan="4" class="text-muted">Aucune candidature.</td></tr>{% endfor %}
+  </table></div></div>
+
+<div class="card"><div class="card-header">Liste electorale (RG8, RG9)</div><div class="card-body">
+  <form method="post" action="{{ url_for('inscription_ajouter', id_election=e.id_election) }}" class="row g-2 mb-2">
+    <div class="col-5"><select name="id_personne" class="form-select form-select-sm" required><option value="">Electeur...</option>
+      {% for p in personnes_org %}<option value="{{ p.id_personne }}">{{ p.nom }} {{ p.prenom }}</option>{% endfor %}</select></div>
+    <div class="col-4"><input name="numero_electeur" class="form-control form-control-sm" placeholder="Numero electeur" required></div>
+    <div class="col-3 d-grid"><button class="btn btn-sm btn-dark">+</button></div>
+  </form>
+  <table class="table table-sm mb-0"><thead><tr><th>Electeur</th><th>N°</th><th>Statut</th><th class="text-end">Actions</th></tr></thead>
+  {% for i in inscriptions %}<tr><td>{{ i.nom }} {{ i.prenom }}</td><td>{{ i.numero_electeur }}</td>
+    <td><span class="badge text-bg-{{ i.statut_electeur|badge }}">{{ i.statut_electeur }}</span></td>
+    <td class="text-end">
+      {% if i.statut_electeur == 'EN_ATTENTE' %}
+      <form method="post" action="{{ url_for('inscription_statut', id_inscription=i.id_inscription) }}" class="d-inline">
+        <input type="hidden" name="id_election" value="{{ e.id_election }}"><input type="hidden" name="statut" value="VALIDEE">
+        <button class="btn btn-sm btn-outline-success">Valider</button></form>
+      <form method="post" action="{{ url_for('inscription_statut', id_inscription=i.id_inscription) }}" class="d-inline">
+        <input type="hidden" name="id_election" value="{{ e.id_election }}"><input type="hidden" name="statut" value="REJETEE">
+        <input type="hidden" name="motif" value="Rejetee par la commission">
+        <button class="btn btn-sm btn-outline-danger">Rejeter</button></form>
+      {% elif i.statut_electeur == 'VALIDEE' %}
+      <form method="post" action="{{ url_for('inscription_statut', id_inscription=i.id_inscription) }}" class="d-inline">
+        <input type="hidden" name="id_election" value="{{ e.id_election }}"><input type="hidden" name="statut" value="RADIEE">
+        <input type="hidden" name="motif" value="Radiee par la commission">
+        <button class="btn btn-sm btn-outline-secondary">Radier</button></form>
+      {% endif %}
+    </td></tr>
+  {% else %}<tr><td colspan="4" class="text-muted">Aucune inscription.</td></tr>{% endfor %}
+  </table></div></div>
+
+<div class="card"><div class="card-header">Tours de scrutin (RG15)</div><div class="card-body">
+  <form method="post" action="{{ url_for('tour_ajouter', id_election=e.id_election) }}" class="row g-2 mb-2">
+    <div class="col-2"><input name="num_tour" type="number" min="1" class="form-control form-control-sm" placeholder="N° tour" required></div>
+    <div class="col-4"><input name="date_debut" type="datetime-local" class="form-control form-control-sm" required></div>
+    <div class="col-4"><input name="date_fin" type="datetime-local" class="form-control form-control-sm" required></div>
+    <div class="col-2 d-grid"><button class="btn btn-sm btn-dark">Creer</button></div>
+  </form>
+  <table class="table table-sm mb-0"><thead><tr><th>Tour</th><th>Debut</th><th>Fin</th><th>Statut</th><th></th></tr></thead>
+  {% for t in tours %}<tr><td>{{ t.num_tour }}</td><td>{{ t.date_debut|dt }}</td><td>{{ t.date_fin|dt }}</td>
+    <td><span class="badge text-bg-{{ t.statut|badge }}">{{ t.statut }}</span></td>
+    <td><a class="btn btn-sm btn-outline-dark" href="{{ url_for('tour_detail', id_tour=t.id_tour) }}">Ouvrir</a></td></tr>
+  {% else %}<tr><td colspan="5" class="text-muted">Aucun tour.</td></tr>{% endfor %}
+  </table></div></div>
+
+<div class="card"><div class="card-header">Recours (RG25, RG26)</div><div class="card-body">
+  <form method="post" action="{{ url_for('recours_ajouter', id_election=e.id_election) }}" class="row g-2 mb-2">
+    <div class="col-4"><select name="id_personne" class="form-select form-select-sm" required><option value="">Personne...</option>
+      {% for p in personnes_org %}<option value="{{ p.id_personne }}">{{ p.nom }} {{ p.prenom }}</option>{% endfor %}</select></div>
+    <div class="col-6"><input name="objet" class="form-control form-control-sm" placeholder="Objet du recours" required></div>
+    <div class="col-2 d-grid"><button class="btn btn-sm btn-dark">Deposer</button></div>
+  </form>
+  <table class="table table-sm mb-0"><thead><tr><th>Personne</th><th>Objet</th><th>Decision</th><th class="text-end">Actions</th></tr></thead>
+  {% for r in recours %}<tr><td>{{ r.nom }} {{ r.prenom }}</td><td>{{ r.objet }}</td>
+    <td><span class="badge text-bg-{{ r.decision|badge }}">{{ r.decision }}</span>
+      {% if r.motif_decision %}<div class="small-muted">{{ r.motif_decision }}</div>{% endif %}</td>
+    <td class="text-end">
+      {% if r.decision == 'EN_ATTENTE' %}
+      <form method="post" action="{{ url_for('recours_decision', id_recours=r.id_recours) }}" class="d-inline">
+        <input type="hidden" name="id_election" value="{{ e.id_election }}"><input type="hidden" name="decision" value="ACCEPTE">
+        <input type="hidden" name="motif_decision" value="Recours accepte"><button class="btn btn-sm btn-outline-success">Accepter</button></form>
+      <form method="post" action="{{ url_for('recours_decision', id_recours=r.id_recours) }}" class="d-inline">
+        <input type="hidden" name="id_election" value="{{ e.id_election }}"><input type="hidden" name="decision" value="REJETE">
+        <input type="hidden" name="motif_decision" value="Recours rejete"><button class="btn btn-sm btn-outline-danger">Rejeter</button></form>
+      {% endif %}
+    </td></tr>
+  {% else %}<tr><td colspan="4" class="text-muted">Aucun recours.</td></tr>{% endfor %}
+  </table></div></div>
+{% endblock %}

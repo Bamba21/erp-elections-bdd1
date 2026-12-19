@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h2 class="mb-3">Elections</h2>
+<div class="card"><div class="card-body">
+  <form method="post" class="row g-2">
+    <div class="col-md-3"><select name="id_org" class="form-select" required><option value="">Organisation...</option>
+      {% for o in orgs %}<option value="{{ o.id_org }}">{{ o.nom }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><select name="id_type" class="form-select" required><option value="">Type de scrutin...</option>
+      {% for t in types %}<option value="{{ t.id_type }}">{{ t.libelle }}</option>{% endfor %}</select></div>
+    <div class="col-md-6"><input name="titre" class="form-control" placeholder="Titre de l'election" required maxlength="200"></div>
+    <div class="col-md-3"><label class="form-label small-muted">Debut candidatures</label><input name="date_debut_cand" type="datetime-local" class="form-control" required></div>
+    <div class="col-md-3"><label class="form-label small-muted">Fin candidatures</label><input name="date_fin_cand" type="datetime-local" class="form-control" required></div>
+    <div class="col-md-3"><label class="form-label small-muted">Ouverture scrutin</label><input name="date_ouverture" type="datetime-local" class="form-control" required></div>
+    <div class="col-md-3"><label class="form-label small-muted">Cloture scrutin</label><input name="date_cloture" type="datetime-local" class="form-control" required></div>
+    <div class="col-md-2"><label class="form-label small-muted">Quorum %</label><input name="quorum" type="number" step="0.01" min="0" max="100" value="0" class="form-control"></div>
+    <div class="col-md-8"><label class="form-label small-muted">Description</label><input name="description" class="form-control"></div>
+    <div class="col-md-2 d-flex align-items-end"><button class="btn btn-dark w-100">Creer l'election</button></div>
+  </form></div></div>
+
+<div class="table-responsive"><table class="table table-striped bg-white">
+  <thead><tr><th>Titre</th><th>Organisation</th><th>Type</th><th>Statut</th><th></th></tr></thead>
+  {% for e in rows %}<tr><td>{{ e.titre }}</td><td>{{ e.org }}</td><td>{{ e.type_scrutin }}</td>
+    <td><span class="badge text-bg-{{ e.statut|badge }}">{{ e.statut }}</span></td>
+    <td><a class="btn btn-sm btn-outline-dark" href="{{ url_for('election_detail', id_election=e.id_election) }}">Ouvrir</a></td></tr>
+  {% else %}<tr><td colspan="5" class="text-muted">Aucune election.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h2 class="mb-3">Organisations</h2>
+<div class="card"><div class="card-body">
+  <form method="post" class="row g-2">
+    <div class="col-md-3"><input name="nom" class="form-control" placeholder="Nom de l'organisation" required maxlength="150"></div>
+    <div class="col-md-2"><input name="sigle" class="form-control" placeholder="Sigle" maxlength="20"></div>
+    <div class="col-md-2"><select name="type_org" class="form-select">
+      {% for t in types %}<option value="{{ t }}">{{ t }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><input name="adresse" class="form-control" placeholder="Adresse"></div>
+    <div class="col-md-2"><input name="email" type="email" class="form-control" placeholder="Email"></div>
+    <div class="col-md-1 d-grid"><button class="btn btn-dark">+</button></div>
+  </form></div></div>
+<div class="table-responsive"><table class="table table-striped bg-white">
+  <thead><tr><th>Nom</th><th>Sigle</th><th>Type</th><th class="text-end">Postes</th><th class="text-end">Colleges</th><th class="text-end">Elections</th><th></th></tr></thead>
+  {% for o in rows %}<tr><td>{{ o.nom }}</td><td>{{ o.sigle or '-' }}</td><td>{{ o.type_org }}</td>
+    <td class="text-end">{{ o.nb_postes }}</td><td class="text-end">{{ o.nb_colleges }}</td><td class="text-end">{{ o.nb_elections }}</td>
+    <td><a class="btn btn-sm btn-outline-dark" href="{{ url_for('organisation_detail', id_org=o.id_org) }}">Gerer</a></td></tr>
+  {% else %}<tr><td colspan="7" class="text-muted">Aucune organisation.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

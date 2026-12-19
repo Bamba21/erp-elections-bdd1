@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block contenu %}
+<p><a href="{{ url_for('organisations') }}">&larr; Organisations</a></p>
+<h2 class="mb-1">{{ org.nom }}</h2>
+<p class="small-muted mb-3">{{ org.type_org }} {% if org.sigle %}&middot; {{ org.sigle }}{% endif %}</p>
+<div class="row">
+  <div class="col-md-6">
+    <div class="card"><div class="card-header">Postes</div><div class="card-body">
+      <form method="post" action="{{ url_for('poste_ajouter', id_org=org.id_org) }}" class="row g-2 mb-3">
+        <div class="col-3"><input name="code" class="form-control form-control-sm" placeholder="Code" required maxlength="10"></div>
+        <div class="col-5"><input name="libelle" class="form-control form-control-sm" placeholder="Libelle" required maxlength="100"></div>
+        <div class="col-2"><input name="duree_mandat_mois" type="number" min="1" value="12" class="form-control form-control-sm" placeholder="Mois"></div>
+        <div class="col-2 d-grid"><button class="btn btn-sm btn-dark">+</button></div>
+      </form>
+      <ul class="list-group list-group-flush">
+        {% for p in postes %}<li class="list-group-item">
+          <strong>{{ p.libelle }}</strong> <span class="small-muted">({{ p.code }}, {{ p.duree_mandat_mois }} mois)</span></li>
+        {% else %}<li class="list-group-item text-muted">Aucun poste.</li>{% endfor %}
+      </ul></div></div>
+  </div>
+  <div class="col-md-6">
+    <div class="card"><div class="card-header">Colleges electoraux</div><div class="card-body">
+      <form method="post" action="{{ url_for('college_ajouter', id_org=org.id_org) }}" class="row g-2 mb-3">
+        <div class="col-5"><input name="libelle" class="form-control form-control-sm" placeholder="Libelle" required maxlength="100"></div>
+        <div class="col-5"><input name="critere_eligibilite" class="form-control form-control-sm" placeholder="Critere d'eligibilite"></div>
+        <div class="col-2 d-grid"><button class="btn btn-sm btn-dark">+</button></div>
+      </form>
+      <ul class="list-group list-group-flush">
+        {% for c in colleges %}<li class="list-group-item"><strong>{{ c.libelle }}</strong>
+          {% if c.critere_eligibilite %}<div class="small-muted">{{ c.critere_eligibilite }}</div>{% endif %}</li>
+        {% else %}<li class="list-group-item text-muted">Aucun college.</li>{% endfor %}
+      </ul></div></div>
+  </div>
+</div>
+{% endblock %}

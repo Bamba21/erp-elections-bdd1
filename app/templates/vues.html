@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h2 class="mb-3">Vues publiques et journal d'audit</h2>
+
+<div class="card"><div class="card-header">Candidats (candidatures validees)</div><div class="card-body">
+<div class="table-responsive"><table class="table table-sm">
+<thead><tr><th>Election</th><th>Poste</th><th>Candidat</th><th>Slogan</th></tr></thead>
+{% for c in candidats %}<tr><td>{{ c.election }}</td><td>{{ c.poste }}</td><td>{{ c.candidat }}</td><td class="small-muted">{{ c.slogan or '' }}</td></tr>
+{% else %}<tr><td colspan="4" class="text-muted">Aucun candidat publie.</td></tr>{% endfor %}
+</table></div></div></div>
+
+<div class="card"><div class="card-header">Participation par tour</div><div class="card-body">
+<div class="table-responsive"><table class="table table-sm">
+<thead><tr><th>Election</th><th>Tour</th><th>Statut</th><th class="text-end">Inscrits</th><th class="text-end">Votants</th><th class="text-end">Taux</th><th class="text-end">Quorum</th></tr></thead>
+{% for p in participation %}<tr><td>{{ p.election }}</td><td>{{ p.num_tour }}</td>
+  <td><span class="badge text-bg-{{ p.statut_tour|badge }}">{{ p.statut_tour }}</span></td>
+  <td class="text-end">{{ p.inscrits }}</td><td class="text-end">{{ p.votants }}</td>
+  <td class="text-end">{{ p.taux_participation or 0 }}%</td><td class="text-end">{{ p.quorum }}%</td></tr>
+{% else %}<tr><td colspan="7" class="text-muted">Aucun tour.</td></tr>{% endfor %}
+</table></div></div></div>
+
+<div class="card"><div class="card-header">Resultats (tours valides)</div><div class="card-body">
+<div class="table-responsive"><table class="table table-sm">
+<thead><tr><th>Election</th><th>Tour</th><th>Poste</th><th>Candidat</th><th class="text-end">Voix</th><th class="text-end">%</th><th class="text-end">Rang</th><th>Elu</th></tr></thead>
+{% for r in resultats %}<tr class="{{ 'table-success' if r.est_elu else '' }}"><td>{{ r.election }}</td><td>{{ r.num_tour }}</td>
+  <td>{{ r.poste }}</td><td>{{ r.candidat }}</td><td class="text-end">{{ r.nb_voix }}</td>
+  <td class="text-end">{{ r.pourcentage }}%</td><td class="text-end">{{ r.rang }}</td>
+  <td>{% if r.est_elu %}✅{% endif %}</td></tr>
+{% else %}<tr><td colspan="8" class="text-muted">Aucun resultat.</td></tr>{% endfor %}
+</table></div></div></div>
+
+<div class="card"><div class="card-header">Elus proclames</div><div class="card-body">
+<div class="table-responsive"><table class="table table-sm">
+<thead><tr><th>Election</th><th>Poste</th><th>Elu(e)</th><th class="text-end">Tour</th><th class="text-end">Voix</th><th class="text-end">%</th></tr></thead>
+{% for el in elus %}<tr><td>{{ el.election }}</td><td>{{ el.poste }}</td><td><strong>{{ el.elu }}</strong></td>
+  <td class="text-end">{{ el.num_tour }}</td><td class="text-end">{{ el.nb_voix }}</td><td class="text-end">{{ el.pourcentage }}%</td></tr>
+{% else %}<tr><td colspan="6" class="text-muted">Aucun elu proclame.</td></tr>{% endfor %}
+</table></div></div></div>
+
+<div class="card"><div class="card-header">
+  Journal d'audit — integrite de la chaine d'empreintes (RG29)
+  {% if nb_anomalies %}<span class="badge text-bg-danger">{{ nb_anomalies }} anomalie(s)</span>
+  {% else %}<span class="badge text-bg-success">Chaine intacte</span>{% endif %}
+</div><div class="card-body">
+<div class="table-responsive" style="max-height:400px;overflow:auto"><table class="table table-sm">
+<thead><tr><th>Horodatage</th><th>Action</th><th>Objet</th><th>#</th><th>Integrite</th></tr></thead>
+{% for a in audit %}<tr><td>{{ a.horodatage|dt }}</td><td>{{ a.action }}</td><td>{{ a.objet }}</td><td>{{ a.id_objet or '' }}</td>
+  <td>{% if a.ligne_integre %}✅{% else %}<span class="badge text-bg-danger">ALTEREE</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="text-muted">Journal vide.</td></tr>{% endfor %}
+</table></div></div></div>
+{% endblock %}
