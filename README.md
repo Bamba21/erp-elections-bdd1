@@ -16,13 +16,13 @@ L'application web est déployée et accessible publiquement ici :
 Hébergement gratuit (Render, plan Free) connecté à la base FreeDB en ligne (tables + données
 uniquement, voir section « Mise en ligne de la base » ci-dessous). Conséquence directe de cette
 limitation :
-- ✅ Consultation (tableau de bord, organisations, personnes, élections, vues publiques) : fonctionne normalement
-- ❌ Actions d'écriture qui appellent une procédure stockée (vote, dépouillement, génération de PV, proclamation) : échouent, la procédure n'existant pas sur la base en ligne
+- Consultation (tableau de bord, organisations, personnes, élections, vues publiques) : fonctionne normalement
+- Actions d'écriture qui appellent une procédure stockée (vote, dépouillement, génération de PV, proclamation) : échouent, la procédure n'existant pas sur la base en ligne
 
 Pour tester le cycle électoral complet (vote inclus), lancer l'application en local connectée à
 une base MySQL/MariaDB complète (voir `app/README.md`).
 
-⚠️ Le plan gratuit de Render met le service en veille après inactivité : le premier chargement
+Le plan gratuit de Render met le service en veille après inactivité : le premier chargement
 après une pause peut prendre jusqu'à 50 secondes.
 
 ## Contenu
@@ -46,7 +46,7 @@ pas la recréer. Les fichiers originaux, inchangés, restent dans le dossier
 
 ## Mise en ligne de la base (FreeDB + phpMyAdmin)
 
-**⚠️ Limitation constatée (décembre 2026) : les hébergeurs MySQL gratuits (FreeDB inclus)
+**Limitation constatée (décembre 2026) : les hébergeurs MySQL gratuits (FreeDB inclus)
 interdisent la création de fonctions, procédures stockées et déclencheurs pour les comptes
 partagés** (erreur `#1419 - You do not have the SUPER privilege and binary logging is enabled`).
 C'est une restriction systématique à tous les hébergements MySQL mutualisés gratuits testés, pas
