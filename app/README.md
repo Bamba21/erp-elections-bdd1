@@ -25,7 +25,7 @@ Il n'y a pas d'authentification (pas de `compte`/role) : c'est un outil interne
 pour la commission electorale, pas une application grand public — conforme au
 perimetre initial du rapport (interface non prevue, ici ajoutee en plus).
 
-## ⚠️ Ne pas connecter cette application à la base FreeDB en ligne
+## Ne pas connecter cette application à la base FreeDB en ligne
 
 La base hébergée sur FreeDB (freedb.tech) ne contient que les tables et les données, sans les
 fonctions/procédures/déclencheurs (voir `../README.md`, section « Mise en ligne de la base » :
