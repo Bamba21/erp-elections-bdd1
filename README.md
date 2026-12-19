@@ -8,6 +8,23 @@ web (`app/`) a été ajoutée en complément pour piloter tout le cycle élector
 navigateur, sans réimplémenter aucune règle de gestion (tout passe par les contraintes,
 déclencheurs et procédures stockées du schéma).
 
+## Application en ligne
+
+L'application web est déployée et accessible publiquement ici :
+**https://erp-elections-bdd1.onrender.com**
+
+Hébergement gratuit (Render, plan Free) connecté à la base FreeDB en ligne (tables + données
+uniquement, voir section « Mise en ligne de la base » ci-dessous). Conséquence directe de cette
+limitation :
+- ✅ Consultation (tableau de bord, organisations, personnes, élections, vues publiques) : fonctionne normalement
+- ❌ Actions d'écriture qui appellent une procédure stockée (vote, dépouillement, génération de PV, proclamation) : échouent, la procédure n'existant pas sur la base en ligne
+
+Pour tester le cycle électoral complet (vote inclus), lancer l'application en local connectée à
+une base MySQL/MariaDB complète (voir `app/README.md`).
+
+⚠️ Le plan gratuit de Render met le service en veille après inactivité : le premier chargement
+après une pause peut prendre jusqu'à 50 secondes.
+
 ## Contenu
 | Dossier/fichier | Rôle |
 |---|---|
